@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>משחקים ליובל</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3ff; --surface:#ffffff; --ink:#17203a; --muted:#5b6785; --line:#dbe4f7;
+  --indigo:#4f46e5; --coral:#f4536a; --teal:#0da678; --amber:#f59e0b; --violet:#8b5cf6; --sky:#0284c7;
+  --good:#0da678; --bad:#e5484d; --shadow:0 10px 30px rgba(23,32,58,.10);
+  --radius:24px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#101527; --surface:#1b2338; --ink:#f2f5ff; --muted:#a7b2cc; --line:#2c3757; --shadow:0 10px 30px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Rubik",system-ui,sans-serif; background:var(--bg); color:var(--ink);
+  min-height:100dvh; padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  background-image:radial-gradient(circle at 12% 0%, rgba(79,70,229,.14), transparent 42%), radial-gradient(circle at 92% 18%, rgba(244,83,106,.12), transparent 40%);
+}
+button{font-family:inherit; cursor:pointer; border:none; color:inherit}
+button:focus-visible{outline:3px solid var(--amber); outline-offset:2px}
+.wrap{max-width:880px;margin:0 auto;padding:20px 18px 48px}
+[hidden]{display:none !important}
+
+/* ---------- home ---------- */
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#3b34c4,#6d5df6 55%,#0284c7);color:#fff;border-radius:32px;padding:34px 30px 30px;box-shadow:var(--shadow)}
+.hero h1{margin:0;font-size:clamp(2.2rem,7vw,3.4rem);font-weight:900;line-height:1.05;letter-spacing:-.01em}
+.hero p{margin:10px 0 0;font-size:clamp(1.05rem,3.5vw,1.3rem);font-weight:500;opacity:.92}
+.hero .shapes{position:absolute;inset:0;pointer-events:none}
+.hero .shapes i{position:absolute;display:block;border-radius:50%;background:rgba(255,255,255,.16)}
+.hero .shapes i:nth-child(1){width:150px;height:150px;left:-40px;top:-60px}
+.hero .shapes i:nth-child(2){width:70px;height:70px;left:110px;bottom:-30px;background:rgba(245,158,11,.5)}
+.hero .shapes i:nth-child(3){width:26px;height:26px;left:46%;top:22px;background:rgba(255,255,255,.55)}
+.hero .shapes i:nth-child(4){width:16px;height:16px;left:38%;bottom:26px;background:rgba(255,255,255,.7)}
+.hero .shapes b{position:absolute;left:34px;top:26px;font-size:2.6rem;font-weight:900;color:rgba(255,255,255,.35);transform:rotate(-12deg)}
+.hero .shapes b:nth-of-type(2){left:120px;top:auto;bottom:14px;font-size:2rem;transform:rotate(10deg)}
+.starbank{display:inline-flex;align-items:center;gap:8px;margin-top:20px;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);padding:8px 16px;border-radius:999px;font-weight:800;font-size:1.05rem;position:relative}
+.starbank .st{color:#ffd23e;font-size:1.25rem;line-height:1}
+
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:22px}
+@media (max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:12px}}
+.card{
+  text-align:right;background:var(--surface);border-radius:var(--radius);padding:22px 20px 20px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:6px;min-height:168px;position:relative;overflow:hidden;
+  transition:transform .15s ease;border:2px solid transparent;
+}
+.card:active{transform:scale(.98)}
+@media (hover:hover){.card:hover{transform:translateY(-3px)}}
+.card .blob{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;color:#fff;margin-bottom:8px;flex:none}
+.card .blob svg{width:32px;height:32px}
+.card h2{margin:0;font-size:1.32rem;font-weight:800;line-height:1.2}
+.card p{margin:0;color:var(--muted);font-weight:500;font-size:.98rem}
+.card .best{margin-top:auto;padding-top:8px;font-weight:800;color:var(--amber);font-size:.95rem;min-height:1.4em}
+.c-indigo .blob{background:var(--indigo)} .c-coral .blob{background:var(--coral)} .c-teal .blob{background:var(--teal)}
+.c-amber .blob{background:var(--amber)} .c-violet .blob{background:var(--violet)} .c-sky .blob{background:var(--sky)}
+.card::after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;left:-34px;bottom:-44px;opacity:.10;background:currentColor}
+.c-indigo{color:var(--indigo)} .c-coral{color:var(--coral)} .c-teal{color:var(--teal)}
+.c-amber{color:var(--amber)} .c-violet{color:var(--violet)} .c-sky{color:var(--sky)}
+.card h2{color:var(--ink)}
+
+/* ---------- game ---------- */
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.back{background:var(--surface);box-shadow:var(--shadow);border-radius:999px;min-height:48px;padding:10px 20px;font-weight:800;font-size:1rem;display:inline-flex;align-items:center;gap:8px}
+.topbar .gtitle{font-size:1.35rem;font-weight:900;margin:0}
+.topbar .stars{margin-inline-start:auto;background:var(--surface);box-shadow:var(--shadow);border-radius:999px;padding:10px 16px;font-weight:900;display:inline-flex;gap:7px;align-items:center}
+.topbar .stars .st{color:var(--amber);font-size:1.2rem;line-height:1}
+.progress{height:12px;background:var(--line);border-radius:999px;overflow:hidden;margin-bottom:8px}
+.progress i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--amber),#ffd23e);transition:width .45s ease}
+.qcount{color:var(--muted);font-weight:700;margin:0 4px 16px;font-size:.98rem}
+
+.stage{background:var(--surface);border-radius:32px;box-shadow:var(--shadow);padding:34px 26px 30px;text-align:center;position:relative;overflow:hidden}
+.prompt{font-size:clamp(1.35rem,5vw,1.7rem);font-weight:700;line-height:1.55;margin:0 auto;max-width:620px}
+.prompt .eq{display:block;font-size:clamp(2.6rem,11vw,4.2rem);font-weight:900;letter-spacing:.02em;margin:6px 0;direction:ltr;unicode-bidi:isolate}
+.prompt .passage{display:block;text-align:right;background:var(--bg);border-radius:20px;padding:20px 22px;font-weight:500;font-size:clamp(1.12rem,4.4vw,1.32rem);line-height:1.75;margin-bottom:20px}
+.prompt .word{font-size:clamp(2rem,8vw,2.8rem);font-weight:900;display:block;margin:4px 0}
+.dots{display:flex;flex-direction:column;gap:7px;align-items:center;margin:16px 0 4px}
+.dots .row{display:flex;gap:7px}
+.dots i{width:17px;height:17px;border-radius:50%;background:var(--teal)}
+.feedback{min-height:2.1em;margin:16px 0 4px;font-size:1.22rem;font-weight:800}
+.feedback.good{color:var(--good)} .feedback.bad{color:var(--bad)}
+.feedback .hint{display:block;font-size:1rem;font-weight:600;color:var(--muted);margin-top:2px}
+
+.options{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.options.one-col{grid-template-columns:1fr;max-width:520px;margin-inline:auto;width:100%}
+.opt{
+  background:var(--bg);border:3px solid var(--line);border-radius:20px;min-height:72px;padding:14px 16px;
+  font-size:1.55rem;font-weight:800;transition:transform .12s ease,border-color .12s,background .12s;line-height:1.35;
+}
+.options.one-col .opt{font-size:1.25rem;text-align:right;padding-inline:22px}
+.opt:active{transform:scale(.97)}
+@media (hover:hover){.opt:hover{border-color:var(--indigo)}}
+.opt.correct{background:#d9f5e9;border-color:var(--good);color:#06684a}
+.opt.wrong{background:#fde3e4;border-color:var(--bad);color:#9c1c22;animation:shake .4s ease}
+.opt.dim{opacity:.45}
+.opt:disabled{cursor:default}
+@media (prefers-color-scheme: dark){
+  .opt.correct{background:#0d3a2c;color:#7fe7c4}
+  .opt.wrong{background:#472027;color:#ffb3b8}
+}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
+.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+
+/* ---------- finish ---------- */
+.finish{text-align:center;background:var(--surface);border-radius:32px;box-shadow:var(--shadow);padding:44px 26px 38px}
+.finish .bigstars{font-size:clamp(2.4rem,10vw,3.6rem);letter-spacing:.12em;color:var(--line);line-height:1.2;direction:ltr}
+.finish .bigstars .on{color:var(--amber)}
+.finish h2{font-size:clamp(1.8rem,6vw,2.4rem);font-weight:900;margin:14px 0 6px}
+.finish p{color:var(--muted);font-weight:600;font-size:1.12rem;margin:0 0 28px}
+.btnrow{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{border-radius:999px;min-height:58px;padding:14px 30px;font-size:1.12rem;font-weight:800}
+.btn.primary{background:var(--indigo);color:#fff;box-shadow:0 8px 20px rgba(79,70,229,.35)}
+.btn.ghost{background:var(--bg);border:2.5px solid var(--line)}
+
+/* ---------- memory ---------- */
+.memgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:560px;margin:0 auto}
+@media (max-width:480px){.memgrid{gap:9px}}
+.mem{aspect-ratio:3/3.6;perspective:600px;background:none;padding:0}
+.mem .inner{display:block;position:relative;width:100%;height:100%;transition:transform .45s ease;transform-style:preserve-3d}
+.mem.open .inner{transform:rotateY(180deg)}
+.mem .face{position:absolute;inset:0;border-radius:18px;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:6px;text-align:center}
+.mem .front{background:linear-gradient(145deg,#4f46e5,#7c6cf8);color:rgba(255,255,255,.85);font-size:1.9rem;font-weight:900;box-shadow:var(--shadow)}
+.mem .backface{background:var(--surface);border:3px solid var(--line);transform:rotateY(180deg);font-weight:900;font-size:clamp(1.05rem,4.6vw,1.5rem);direction:ltr;unicode-bidi:isolate}
+.mem.matched .backface{background:#d9f5e9;border-color:var(--good);color:#06684a}
+@media (prefers-color-scheme: dark){.mem.matched .backface{background:#0d3a2c;color:#7fe7c4}}
+.memstats{text-align:center;color:var(--muted);font-weight:700;margin:0 0 18px;font-size:1.02rem}
+
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetti i{position:absolute;top:-16px;width:11px;height:16px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(108dvh) rotate(680deg);opacity:.85}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HOME -->
+  <section id="home">
+    <div class="hero">
+      <div class="shapes" aria-hidden="true"><i></i><i></i><i></i><i></i><b>×</b><b>+</b></div>
+      <h1>שלום, יובל!</h1>
+      <p>מוכן לאתגר?</p>
+      <span class="starbank"><span class="st">★</span><span id="totalStars">0</span></span>
+    </div>
+    <div class="grid" id="gameGrid"></div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" hidden>
+    <div class="topbar">
+      <button class="back" id="quizBack" type="button">→ חזרה</button>
+      <h2 class="gtitle" id="quizTitle"></h2>
+      <span class="stars"><span class="st">★</span><span id="quizStars">0</span></span>
+    </div>
+    <div class="progress"><i id="progFill"></i></div>
+    <p class="qcount" id="qCount"></p>
+    <div class="stage">
+      <div class="prompt" id="prompt"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="options" id="options"></div>
+    </div>
+  </section>
+
+  <!-- MEMORY -->
+  <section id="memory" hidden>
+    <div class="topbar">
+      <button class="back" id="memBack" type="button">→ חזרה</button>
+      <h2 class="gtitle">זיכרון כפל</h2>
+      <span class="stars"><span class="st">★</span><span id="memStars">0</span></span>
+    </div>
+    <p class="memstats" id="memStats"></p>
+    <div class="memgrid" id="memGrid"></div>
+  </section>
+
+  <!-- FINISH -->
+  <section id="finish" hidden>
+    <div class="finish">
+      <div class="bigstars" id="finishStars" aria-hidden="true"></div>
+      <h2 id="finishTitle"></h2>
+      <p id="finishText"></p>
+      <div class="btnrow">
+        <button class="btn primary" id="againBtn" type="button">עוד סיבוב</button>
+        <button class="btn ghost" id="homeBtn" type="button">לכל המשחקים</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+function rand(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffle(arr){ var a=arr.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+/* numeric distractors around the answer */
+function numOptions(ans, spread){
+  var set = {}, opts = [ans];
+  var deltas = shuffle([1,-1,2,-2,10,-10,5,-5,3,-3,20,-20]);
+  for(var i=0;i<deltas.length && opts.length<4;i++){
+    var v = ans + deltas[i]*(spread||1);
+    if(v>=0 && v!==ans && !set[v]){ set[v]=1; opts.push(v); }
+  }
+  while(opts.length<4){ var w = ans + rand(4,15); if(!set[w]){ set[w]=1; opts.push(w); } }
+  return shuffle(opts);
+}
+function eqHTML(s){ return '<span class="eq">' + esc(s) + '</span>'; }
+
+/* ---------------- generators ---------------- */
+function genAddSub(i){
+  var kind = pick(i<3 ? ["add","sub"] : ["add","sub","add","sub","missing","tens"]);
+  var a,b,ans,prompt,hint;
+  if(kind==="add"){
+    a = rand(i<3?12:25, 78); b = rand(9, 100-a); ans = a+b;
+    prompt = eqHTML(a+" + "+b+" = ?"); hint = "אפשר לחבר קודם את העשרות, ואז את היחידות.";
+  } else if(kind==="sub"){
+    a = rand(i<3?25:42, 99); b = rand(8, a-5); ans = a-b;
+    prompt = eqHTML(a+" − "+b+" = ?"); hint = "אפשר לקפוץ אחורה בעשרות, ואז ביחידות.";
+  } else if(kind==="missing"){
+    ans = rand(14,64); b = rand(12, 100-ans);
+    prompt = eqHTML("? + "+b+" = "+(ans+b)); hint = "חשוב כמה חסר כדי להגיע למספר שבסוף.";
+  } else {
+    a = rand(3,9)*10; b = rand(2,9)*10;
+    if(Math.random()<.5 && a+b<=100){ ans=a+b; prompt=eqHTML(a+" + "+b+" = ?"); }
+    else { if(b>a){var t=a;a=b;b=t;} ans=a-b; prompt=eqHTML(a+" − "+b+" = ?"); }
+    hint = "אלה עשרות שלמות — חשוב עליהן כמו על מספרים קטנים.";
+  }
+  return { prompt:prompt, options:numOptions(ans), answer:ans, hint:hint };
+}
+
+function dotsHTML(rows, cols){
+  var h = '<div class="dots" aria-hidden="true">';
+  for(var r=0;r<rows;r++){ h+='<div class="row">'; for(var c=0;c<cols;c++) h+='<i></i>'; h+='</div>'; }
+  return h+'</div>';
+}
+function genMult(i){
+  var table = pick([2,5,10]);
+  var n = rand(2, i<3?6:10);
+  var ans = table*n;
+  var kind = pick(i<2 ? ["plain","plain","dots"] : ["plain","plain","missing","groups"]);
+  var prompt, hint = "אפשר לספור בקפיצות של "+table+".";
+  if(kind==="missing"){
+    prompt = eqHTML(table+" × ? = "+ans);
+    return { prompt:prompt, options:numOptions(n), answer:n, hint:hint };
+  }
+  if(kind==="dots" && ans<=30){
+    var rows = Math.min(table,n), cols = Math.max(table,n);
+    prompt = eqHTML(rows+" × "+cols+" = ?") + dotsHTML(rows,cols);
+  } else if(kind==="groups"){
+    var item = pick(["שקיות","קופסאות","צלחות","מדפים"]);
+    var thing = pick(["גולות","עפרונות","תפוזים","ספרים","עוגיות"]);
+    prompt = "בכל אחת מ־"+n+" "+item+" יש "+table+" "+thing+". כמה "+thing+" יש בסך הכול?";
+  } else {
+    prompt = Math.random()<.5 ? eqHTML(table+" × "+n+" = ?") : eqHTML(n+" × "+table+" = ?");
+  }
+  return { prompt:prompt, options:numOptions(ans), answer:ans, hint:hint };
+}
+
+var WORD_TEMPLATES = [
+  function(){ var a=rand(23,68),b=rand(11,Math.min(45,100-a)); return t("ליובל היו "+a+" מדבקות. הוא קיבל עוד "+b+" מדבקות. כמה מדבקות יש לו עכשיו?", a+b, "מחברים את מה שהיה עם מה שהתווסף."); },
+  function(){ var a=rand(45,96),b=rand(13,a-12); return t("בספרייה היו "+a+" ספרי ילדים. "+b+" ספרים הושאלו. כמה ספרים נשארו בספרייה?", a-b, "מורידים מהכמות שהייתה את מה שנלקח."); },
+  function(){ var a=rand(24,58),b=rand(9,34); return t("דנה אספה "+a+" צדפים, ואורי אסף "+b+" צדפים. כמה צדפים אספו שניהם יחד?", a+b, "שניהם יחד — זו פעולת חיבור."); },
+  function(){ var a=rand(38,85),b=rand(11,29); return t("בכיתה יש "+a+" תלמידים. "+b+" מהם משחקים בחצר, והשאר בכיתה. כמה תלמידים נשארו בכיתה?", a-b, "השאר — מחסרים מהסך הכול."); },
+  function(){ var g=pick([2,5,10]),n=rand(3,9); return t("יש "+n+" קופסאות, ובכל קופסה "+g+" טושים. כמה טושים יש בסך הכול?", g*n, "קבוצות שוות — זו פעולת כפל."); },
+  function(){ var a=rand(31,74),b=rand(8,26); return t("אבא קנה "+a+" תפוחים ואמא קנתה עוד "+b+". כמה תפוחים קנו יחד?", a+b, "מחברים את שתי הכמויות."); },
+  function(){ var a=rand(52,98),b=rand(17,44); return t("לאוטובוס עלו "+a+" נוסעים. בתחנה ירדו "+b+" נוסעים. כמה נוסעים נשארו באוטובוס?", a-b, "מי שירד כבר לא באוטובוס — מחסרים."); },
+  function(){ var a=rand(26,63),b=rand(7,28); return t("נועה קראה "+a+" עמודים ביום ראשון ועוד "+b+" עמודים ביום שני. כמה עמודים קראה בשני הימים?", a+b, "מחברים את העמודים של שני הימים."); },
+  function(){ var b=rand(14,38),ans=rand(15,55); return t("ליובל היו כמה גולות. הוא נתן לחבר "+b+" גולות, ונשארו לו "+ans+". כמה גולות היו לו בהתחלה?", ans+b, "חשוב הפוך: מה שנשאר ועוד מה שנתן."); },
+  function(){ var a=rand(34,79),b=rand(9,24); return t("בגן החיות יש "+a+" ציפורים ו־"+b+" פחות פרפרים מציפורים. כמה פרפרים יש?", a-b, "פחות מציפורים — מחסרים."); },
+  function(){ var g=pick([2,5]),n=rand(4,10); return t("כל ילד קיבל "+g+" עוגיות. יש "+n+" ילדים. כמה עוגיות חולקו?", g*n, "לכל ילד אותו מספר — כפל."); },
+  function(){ var a=rand(41,88),b=rand(12,36); return t("במרוץ השתתפו "+a+" רצים. "+b+" מהם כבר סיימו. כמה רצים עדיין רצים?", a-b, "מחסרים את מי שסיים מהסך הכול."); }
+];
+function t(prompt, ans, hint){ return { prompt:esc(prompt), options:numOptions(ans), answer:ans, hint:hint, wide:true }; }
+function genWord(){ return pick(WORD_TEMPLATES)(); }
+
+var READING = [
+  { p:"בבוקר שבת יצא יובל עם אבא לטיול בגבעה שמאחורי הבית. הם לקחו בקבוק מים, כובע ומשקפת. מראש הגבעה ראו את כל השדות, ובין העצים גילו קן של ציפורים.", q:"מה גילו יובל ואבא בין העצים?", o:["קן של ציפורים","בקבוק מים","משקפת","כובע"], a:0 },
+  { p:"למיכל יש חתולה בשם פיצי. בכל בוקר פיצי מחכה ליד הדלת, ומיכל ממלאת לה קערה במים טריים. אחר כך פיצי יושבת על אדן החלון ומסתכלת על הציפורים בחוץ.", q:"איפה יושבת פיצי אחרי שהיא שותה?", o:["ליד הדלת","על אדן החלון","בחצר","על המיטה"], a:1 },
+  { p:"המורה רונית ביקשה מכל ילד להביא לכיתה חפץ אחד מהבית. עומר הביא מצפן ישן של סבא שלו. הוא הראה לכולם איך המחט תמיד מצביעה צפונה.", q:"מה הביא עומר לכיתה?", o:["ספר ישן","מפה","מצפן של סבא","שעון"], a:2 },
+  { p:"ביום שלישי ירד גשם חזק, והמגרש התמלא שלוליות. אימון הכדורגל בוטל, אז הילדים נשארו באולם ושיחקו במשחקי קופסה עד שהגשם פסק.", q:"למה בוטל אימון הכדורגל?", o:["המאמן חלה","ירד גשם חזק","הילדים שכחו כדור","האולם היה סגור"], a:1 },
+  { p:"סבתא חנה אופה בכל יום שישי חלות. היא לשה את הבצק, מחכה שיתפח, ואז קולעת שלוש רצועות לצמה. הריח ממלא את כל הבית.", q:"ממה קולעת סבתא את החלה?", o:["משתי רצועות","מארבע רצועות","משלוש רצועות","מרצועה אחת"], a:2 },
+  { p:"הצב טוטו גר ליד הבריכה. בכל יום הוא זוחל לאט־לאט אל העץ הגדול, שם מחכים לו עלי חסה שהילדים משאירים. בערב הוא חוזר לבריכה וישן בין האבנים.", q:"מה אוכל טוטו ליד העץ?", o:["גזר","עלי חסה","תפוחים","לחם"], a:1 },
+  { p:"איתן בנה מגדל מקוביות עץ. המגדל הגיע כמעט עד התקרה, אבל אז החתול קפץ על השולחן והמגדל נפל. איתן צחק והתחיל לבנות מחדש, הפעם עם בסיס רחב יותר.", q:"למה נפל המגדל?", o:["איתן דחף אותו","הרוח הפילה אותו","החתול קפץ על השולחן","הקוביות נשברו"], a:2 },
+  { p:"בספרייה העירונית יש פינה מיוחדת לילדים, עם כריות צבעוניות ושטיח רך. בכל יום רביעי מקריאה הספרנית סיפור, והילדים יושבים במעגל ומקשיבים.", q:"באיזה יום מקריאה הספרנית סיפור?", o:["יום ראשון","יום שלישי","יום רביעי","יום שישי"], a:2 },
+  { p:"ליעל יש אופניים אדומים עם פעמון כסוף. היא רוכבת איתם לגן השעשועים, אבל לפני כל רכיבה היא חובשת קסדה ובודקת שהצמיגים מלאים באוויר.", q:"מה עושה יעל לפני כל רכיבה?", o:["מצלצלת בפעמון","חובשת קסדה ובודקת צמיגים","שוטפת את האופניים","קוראת לאמא"], a:1 },
+  { p:"הדייג הזקן יצא לים לפני הזריחה. הוא זרק את הרשת וחיכה בשקט. כשעלה השמש, הרשת הייתה מלאה דגים כסופים, והוא חזר לחוף מחייך.", q:"מתי יצא הדייג לים?", o:["בצהריים","לפני הזריחה","בערב","בלילה"], a:1 },
+  { p:"בחצר בית הספר שתלו הילדים גינת ירק. הם זרעו עגבניות, מלפפונים ופלפלים, ובכל שבוע קבוצה אחרת משקה את הגינה. אחרי חודשיים קטפו את הירקות הראשונים.", q:"אחרי כמה זמן קטפו הילדים ירקות?", o:["אחרי שבוע","אחרי חודש","אחרי חודשיים","אחרי שנה"], a:2 },
+  { p:"הכלב רקס שמע רעש מהמטבח ורץ לשם. על הרצפה היה סיר הפוך, ומתחתיו הסתתר גור חתולים קטן ומבוהל. רקס שכב לידו בשקט עד שהגור יצא.", q:"מי הסתתר מתחת לסיר?", o:["עכבר","גור חתולים","ציפור","רקס עצמו"], a:1 }
+];
+var readingDeck = [];
+function genReading(){
+  if(!readingDeck.length) readingDeck = shuffle(READING.slice());
+  var r = readingDeck.pop();
+  var opts = shuffle(r.o.map(function(text,i){ return {text:text, ok:i===r.a}; }));
+  return {
+    prompt:'<span class="passage">'+esc(r.p)+'</span>'+esc(r.q),
+    options:opts.map(function(o){return o.text;}),
+    answer:opts.filter(function(o){return o.ok;})[0].text,
+    hint:"חפש את התשובה בתוך הסיפור.", wide:true
+  };
+}
+
+var VOCAB = [
+  { q:"מהי מילה נרדפת ל", w:"שמח", o:["עליז","עצוב","עייף","רעב"], a:0 },
+  { q:"מהי מילה נרדפת ל", w:"גדול", o:["קטן","ענק","צר","נמוך"], a:1 },
+  { q:"מהי מילה נרדפת ל", w:"מהר", o:["לאט","בשקט","בזריזות","בזהירות"], a:2 },
+  { q:"מהו ההפך של", w:"חם", o:["רותח","קר","יבש","בהיר"], a:1 },
+  { q:"מהו ההפך של", w:"פתוח", o:["סגור","רחב","גבוה","חזק"], a:0 },
+  { q:"מהו ההפך של", w:"מתחיל", o:["ממשיך","חוזר","מסיים","ממהר"], a:2 },
+  { q:"איזו מילה לא שייכת לקבוצה?", w:"תפוח · בננה · גזר · אגס", o:["תפוח","בננה","גזר","אגס"], a:2 },
+  { q:"איזו מילה לא שייכת לקבוצה?", w:"כלב · חתול · סוס · כיסא", o:["כלב","חתול","סוס","כיסא"], a:3 },
+  { q:"איזו מילה לא שייכת לקבוצה?", w:"אדום · כחול · ירוק · עגול", o:["אדום","כחול","ירוק","עגול"], a:3 },
+  { q:"מה פירוש המילה", w:"אמיץ", o:["לא מפחד","ישן הרבה","אוהב לאכול","מדבר בשקט"], a:0 },
+  { q:"מה פירוש המילה", w:"נדיב", o:["שומר הכול לעצמו","נותן לאחרים ברצון","רץ מהר","צוחק הרבה"], a:1 },
+  { q:"מה פירוש המילה", w:"סקרן", o:["עייף מאוד","רוצה לדעת ולגלות","כועס","שוכח דברים"], a:1 },
+  { q:"איזו מילה משלימה את המשפט?", w:"הציפור ___ בשמיים", o:["שוחה","עפה","רצה","חופרת"], a:1 },
+  { q:"איזו מילה משלימה את המשפט?", w:"בחורף לובשים ___ חם", o:["מעיל","כובע שמש","בגד ים","סנדלים"], a:0 },
+  { q:"מהי מילה נרדפת ל", w:"יפה", o:["מכוער","נאה","ישן","שבור"], a:1 },
+  { q:"מהו ההפך של", w:"קל", o:["רך","חלק","כבד","דק"], a:2 }
+];
+var vocabDeck = [];
+function genVocab(){
+  if(!vocabDeck.length) vocabDeck = shuffle(VOCAB.slice());
+  var r = vocabDeck.pop();
+  var opts = shuffle(r.o.map(function(text,i){ return {text:text, ok:i===r.a}; }));
+  return {
+    prompt:esc(r.q)+'<span class="word">'+esc(r.w)+'</span>',
+    options:opts.map(function(o){return o.text;}),
+    answer:opts.filter(function(o){return o.ok;})[0].text,
+    hint:"חשוב מה המילה אומרת.", wide:true
+  };
+}
+
+/* ---------------- games ---------------- */
+var ICONS = {
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>',
+  times:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg>',
+  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.8-1.6-4.2-2-8-2v14c3.8 0 6.2.4 8 2 1.8-1.6 4.2-2 8-2V4c-3.8 0-6.2.4-8 2z"/><path d="M12 6v14"/></svg>',
+  letters:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19L9.5 5 15 19M6 14h7"/><path d="M16.5 19c2.8 0 4.5-1.6 4.5-3.8 0-2-1.5-3.2-3.4-3.2-1.6 0-2.8 1-3.4 2.4"/></svg>',
+  cards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="12" height="15" rx="2.5"/><path d="M8 6V5a2.5 2.5 0 0 1 2.5-2.5H18A2.5 2.5 0 0 1 20.5 5v10a2.5 2.5 0 0 1-2.5 2.5h-3"/></svg>'
+};
+var GAMES = [
+  { id:"addsub", title:"חיבור וחיסור", sub:"עד 100", cls:"c-indigo", icon:"plus", gen:genAddSub },
+  { id:"mult", title:"לוח הכפל", sub:"2 · 5 · 10", cls:"c-coral", icon:"times", gen:genMult },
+  { id:"word", title:"בעיות מילוליות", sub:"סיפורים עם מספרים", cls:"c-teal", icon:"chat", gen:genWord },
+  { id:"reading", title:"הבנת הנקרא", sub:"סיפורים קצרים", cls:"c-amber", icon:"book", gen:genReading },
+  { id:"vocab", title:"אוצר מילים", sub:"מילים והפכים", cls:"c-violet", icon:"letters", gen:genVocab },
+  { id:"memory", title:"זיכרון כפל", sub:"מצא את הזוגות", cls:"c-sky", icon:"cards", gen:null }
+];
+
+var totalStars = 0, best = {};
+var current = null, qIndex = 0, qStars = 0, tries = 0, locked = false, TOTAL_Q = 10, session = 0;
+var PRAISE = ["כל הכבוד!","מעולה!","בדיוק!","אלוף!","נכון מאוד!","יופי!"];
+
+function show(id){
+  ["home","quiz","memory","finish"].forEach(function(s){ $(s).hidden = s!==id; });
+  window.scrollTo(0,0);
+}
+function renderHome(){
+  $("totalStars").textContent = totalStars;
+  var grid = $("gameGrid"); grid.innerHTML = "";
+  GAMES.forEach(function(g){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "card " + g.cls;
+    b.innerHTML = '<span class="blob">'+ICONS[g.icon]+'</span><h2>'+g.title+'</h2><p>'+g.sub+'</p>'+
+      '<span class="best">'+(best[g.id] ? "★ "+best[g.id] : "")+'</span>';
+    b.addEventListener("click", function(){ startGame(g); });
+    grid.appendChild(b);
+  });
+}
+function startGame(g){
+  session++;
+  current = g;
+  if(g.id==="memory"){ startMemory(); return; }
+  qIndex = 0; qStars = 0;
+  $("quizTitle").textContent = g.title;
+  show("quiz");
+  nextQuestion();
+}
+function nextQuestion(){
+  if(qIndex >= TOTAL_Q){ finishRound(qStars, TOTAL_Q); return; }
+  tries = 0; locked = false;
+  var q = current.gen(qIndex);
+  current.q = q;
+  $("quizStars").textContent = qStars;
+  $("progFill").style.width = (qIndex/TOTAL_Q*100) + "%";
+  $("qCount").textContent = "שאלה " + (qIndex+1) + " מתוך " + TOTAL_Q;
+  $("prompt").innerHTML = q.prompt;
+  var fb = $("feedback"); fb.textContent = ""; fb.className = "feedback";
+  var box = $("options"); box.innerHTML = "";
+  box.className = "options" + (q.wide ? " one-col" : "");
+  q.options.forEach(function(opt){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "opt"; b.textContent = opt;
+    b.addEventListener("click", function(){ answer(b, opt); });
+    box.appendChild(b);
+  });
+}
+function answer(btn, opt){
+  if(locked || btn.disabled) return;
+  var q = current.q, fb = $("feedback");
+  if(String(opt) === String(q.answer)){
+    locked = true;
+    btn.classList.add("correct","pop");
+    if(tries===0){ qStars++; totalStars++; }
+    $("quizStars").textContent = qStars;
+    fb.textContent = pick(PRAISE) + (tries===0 ? " ★" : "");
+    fb.className = "feedback good";
+    disableOptions(btn);
+    qIndex++;
+    $("progFill").style.width = (qIndex/TOTAL_Q*100) + "%";
+    var s1=session; setTimeout(function(){ if(s1===session) nextQuestion(); }, 1050);
+  } else {
+    tries++;
+    btn.classList.add("wrong"); btn.disabled = true;
+    if(tries >= 2){
+      locked = true;
+      fb.innerHTML = "התשובה היא " + esc(q.answer) + ". ממשיכים!";
+      fb.className = "feedback bad";
+      Array.prototype.forEach.call($("options").children, function(b){
+        if(b.textContent === String(q.answer)) b.classList.add("correct");
+        else if(b!==btn) b.classList.add("dim");
+        b.disabled = true;
+      });
+      qIndex++;
+      $("progFill").style.width = (qIndex/TOTAL_Q*100) + "%";
+      var s2=session; setTimeout(function(){ if(s2===session) nextQuestion(); }, 1900);
+    } else {
+      fb.innerHTML = "כמעט! נסה שוב" + (q.hint ? '<span class="hint">'+esc(q.hint)+'</span>' : "");
+      fb.className = "feedback bad";
+    }
+  }
+}
+function disableOptions(except){
+  Array.prototype.forEach.call($("options").children, function(b){
+    if(b!==except) b.classList.add("dim");
+    b.disabled = true;
+  });
+}
+function finishRound(stars, of){
+  if(!best[current.id] || stars > best[current.id]) best[current.id] = stars;
+  var ratio = stars/of, title, text;
+  if(ratio>=0.9){ title="מדהים, יובל!"; text="כמעט מושלם — "+stars+" מתוך "+of+"."; }
+  else if(ratio>=0.7){ title="כל הכבוד!"; text="אספת "+stars+" מתוך "+of+" כוכבים."; }
+  else if(ratio>=0.4){ title="יפה מאוד!"; text="אספת "+stars+" מתוך "+of+" כוכבים. עוד סיבוב?"; }
+  else { title="התחלה טובה!"; text="אספת "+stars+" מתוך "+of+" כוכבים. ננסה שוב?"; }
+  var shown = Math.round(ratio*5), html = "";
+  for(var i=0;i<5;i++) html += '<span class="'+(i<shown?"on":"")+'">★</span>';
+  $("finishStars").innerHTML = html;
+  $("finishTitle").textContent = title;
+  $("finishText").textContent = text;
+  show("finish");
+  if(ratio>=0.7) confetti();
+}
+function confetti(){
+  var box = document.createElement("div"); box.className = "confetti";
+  var colors = ["#4f46e5","#f4536a","#0da678","#f59e0b","#8b5cf6","#0284c7"];
+  for(var i=0;i<70;i++){
+    var p = document.createElement("i");
+    p.style.left = Math.random()*100 + "%";
+    p.style.background = pick(colors);
+    p.style.animationDuration = (1.6 + Math.random()*1.6) + "s";
+    p.style.animationDelay = (Math.random()*0.5) + "s";
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(function(){ box.remove(); }, 4200);
+}
+
+/* ---------------- memory ---------------- */
+var memOpen = [], memMatched = 0, memMoves = 0, memLock = false;
+function startMemory(){
+  memOpen = []; memMatched = 0; memMoves = 0; memLock = false;
+  $("memStars").textContent = totalStars;
+  var pairs = [], used = {};
+  while(pairs.length < 6){
+    var table = pick([2,5,10]), n = rand(2,10), key = table+"x"+n;
+    if(used[key] || used[table*n]) continue;
+    used[key] = 1; used[table*n] = 1;
+    pairs.push({ a: table+" × "+n, b: String(table*n) });
+  }
+  var cards = [];
+  pairs.forEach(function(p,i){ cards.push({pair:i,label:p.a}); cards.push({pair:i,label:p.b}); });
+  cards = shuffle(cards);
+  var grid = $("memGrid"); grid.innerHTML = "";
+  cards.forEach(function(c){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "mem"; b.setAttribute("aria-label","קלף");
+    b.innerHTML = '<span class="inner"><span class="face front">?</span><span class="face backface">'+esc(c.label)+'</span></span>';
+    b.addEventListener("click", function(){ flipCard(b, c); });
+    grid.appendChild(b);
+  });
+  updateMemStats();
+  show("memory");
+}
+function updateMemStats(){
+  $("memStats").textContent = "זוגות: " + memMatched + " מתוך 6 · מהלכים: " + memMoves;
+}
+function flipCard(btn, card){
+  if(memLock || btn.classList.contains("open")) return;
+  btn.classList.add("open");
+  memOpen.push({btn:btn, card:card});
+  if(memOpen.length < 2) return;
+  memMoves++; updateMemStats();
+  var first = memOpen[0], second = memOpen[1];
+  memOpen = [];
+  if(first.card.pair === second.card.pair){
+    first.btn.classList.add("matched"); second.btn.classList.add("matched");
+    memMatched++; updateMemStats();
+    if(memMatched === 6){
+      var stars = memMoves<=9 ? 6 : memMoves<=13 ? 5 : 4;
+      totalStars += stars;
+      setTimeout(function(){ finishRound(stars, 6); }, 750);
+    }
+  } else {
+    memLock = true;
+    setTimeout(function(){
+      first.btn.classList.remove("open"); second.btn.classList.remove("open");
+      memLock = false;
+    }, 950);
+  }
+}
+
+$("quizBack").addEventListener("click", function(){ session++; renderHome(); show("home"); });
+$("memBack").addEventListener("click", function(){ session++; renderHome(); show("home"); });
+$("homeBtn").addEventListener("click", function(){ renderHome(); show("home"); });
+$("againBtn").addEventListener("click", function(){ startGame(current); });
+
+renderHome();
+</script>
+</body>
+</html>
